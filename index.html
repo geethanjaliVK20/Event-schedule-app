@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Schedule App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .event-list {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    .event-item {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .event-info {
+      flex-grow: 1;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: #c82333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Event Schedule</h1>
+
+    <form id="eventForm">
+      <input type="text" id="title" placeholder="Event Title" required />
+      <input type="date" id="date" required />
+      <input type="time" id="time" required />
+      <button type="submit">Add Event</button>
+    </form>
+
+    <ul id="eventList" class="event-list"></ul>
+  </div>
+
+  <script>
+    const eventForm = document.getElementById('eventForm');
+    const eventList = document.getElementById('eventList');
+
+    // Load events from localStorage
+    let events = JSON.parse(localStorage.getItem('events')) || [];
+
+    function saveEvents() {
+      localStorage.setItem('events', JSON.stringify(events));
+    }
+
+    function renderEvents() {
+      eventList.innerHTML = '';
+      events.forEach((event, index) => {
+        const li = document.createElement('li');
+        li.className = 'event-item';
+        li.innerHTML = `
+          <div class="event-info">
+            <strong>${event.title}</strong><br>
+            ${event.date} at ${event.time}
+          </div>
+          <button class="delete-btn" onclick="deleteEvent(${index})">Delete</button>
+        `;
+        eventList.appendChild(li);
+      });
+    }
+
+    eventForm.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const title = document.getElementById('title').value;
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+
+      if (title && date && time) {
+        events.push({ title, date, time });
+        saveEvents();
+        renderEvents();
+        eventForm.reset();
+      }
+    });
+
+    function deleteEvent(index) {
+      events.splice(index, 1);
+      saveEvents();
+      renderEvents();
+    }
+
+    // Initial render
+    renderEvents();
+  </script>
+</body>
+</html>
